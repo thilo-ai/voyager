@@ -4,6 +4,7 @@ import { FlightMap } from './FlightMap'
 import { LightRuler } from './LightRuler'
 import { Message } from './Message'
 import { PaleBlueDot } from './PaleBlueDot'
+import { RemoteSession } from './RemoteSession'
 import { dataEnds, dataStarts, knownAt, lightDayReached, probes, source, stateAt } from './ephemeris'
 import { formatDay, formatMonth } from './format'
 import record from './golden-record.webp'
@@ -87,6 +88,8 @@ export function App() {
             </section>
 
             <Message ended={ended} />
+
+            <RemoteSession ended={ended} />
           </>
         )}
         <PaleBlueDot />

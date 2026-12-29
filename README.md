@@ -39,6 +39,10 @@ The search and the cards use [jsudc](https://jsudc.dev). It expects a server, an
 
 `src/pale-blue-dot.webp` is the 2020 version of the photo, [PIA23645](https://science.nasa.gov/photojournal/pale-blue-dot-revisited/), credit NASA/JPL-Caltech, made smaller and otherwise unchanged. The facts in the story next to it are from NASA's pages about [the photo](https://science.nasa.gov/mission/voyager/voyager-1s-pale-blue-dot/).
 
+## The slowest remote session
+
+`src/RemoteSession.tsx` sends one command to two places at once: a server on the other side of the planet, which answers after 1.5 seconds, and Voyager 1. Both answers are simulated in the browser: nothing goes over the network and the command is not saved. Voyager 1's times come from the same Horizons data, for the way there and for the way back to where Earth is by then, and its line is to scale. The facts in the two stories are from NASA's pages of [April 22, 2024](https://www.jpl.nasa.gov/news/nasas-voyager-1-resumes-sending-engineering-updates-to-earth), [December 10, 2026](https://science.nasa.gov/blogs/voyager/2026/12/10/nasas-voyager-1-sending-data-to-earth-again/) and [December 22, 2026](https://science.nasa.gov/blogs/voyager/2026/12/22/nasas-voyager-1-returns-science-data-to-earth-again/).
+
 ## Deploy
 
 Every push to `main` builds the site and copies it to https://voyager.demo.thilo-ai.com. The workflow needs three repository secrets: `DEPLOY_JUMP_KEY`, `DEPLOY_KEY` and `DEPLOY_KNOWN_HOSTS`. `DEPLOY_KEY` must be a key limited to this site's folder, because the deploy deletes everything there that is not in the build.

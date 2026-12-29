@@ -176,7 +176,8 @@ h1 {
   font-size: 1.125rem;
 }
 
-.message .notice {
+.message .notice,
+.remote .notice {
   max-width: 40rem;
   font-size: 1.25rem;
 }
@@ -797,7 +798,8 @@ footer .author {
   clip-path: inset(0 -100vmax);
 }
 
-.flat-journey h3 {
+.flat-journey h3,
+.remote h3 {
   margin: 0;
   font-size: 1.75rem;
   font-weight: 400;
@@ -879,19 +881,22 @@ footer .author {
   border: 1px solid var(--line);
 }
 
-.honest strong {
+.honest strong,
+.remote-row strong {
   color: var(--gold);
   font-weight: 500;
 }
 
-.message form {
+.message form,
+.remote form {
   display: grid;
   gap: 0.6rem;
   max-width: 40rem;
   margin-top: 2rem;
 }
 
-.message textarea {
+.message textarea,
+.remote input {
   width: 100%;
   padding: 0.8rem 1rem;
   border: 1px solid var(--muted);
@@ -904,7 +909,8 @@ footer .author {
   resize: vertical;
 }
 
-.message textarea:focus-visible {
+.message textarea:focus-visible,
+.remote input:focus-visible {
   outline-offset: -2px;
 }
 
@@ -917,7 +923,8 @@ footer .author {
   color: var(--muted);
 }
 
-.message button {
+.message button,
+.remote button {
   min-height: 3rem;
   padding: 0.5rem 1.4rem;
   border: 1px solid var(--gold);
@@ -929,7 +936,8 @@ footer .author {
   cursor: pointer;
 }
 
-.message button:hover {
+.message button:hover,
+.remote button:hover {
   border-color: var(--text);
   background: var(--text);
 }
@@ -963,17 +971,18 @@ footer .author {
   line-height: 1.1;
 }
 
-/* The line is at 2.5rem: both ends are named above it, the distances below. */
+/* Both ends are named above the line, the distances below. */
 .track {
+  --line-top: 2.5rem;
   position: relative;
   height: 5.5rem;
   margin-top: 1rem;
-  background: linear-gradient(var(--line), var(--line)) 0 2.5rem / 100% 2px no-repeat;
+  background: linear-gradient(var(--line), var(--line)) 0 var(--line-top) / 100% 2px no-repeat;
 }
 
 .track-done {
   position: absolute;
-  top: 2.5rem;
+  top: var(--line-top);
   left: 0;
   height: 2px;
   background: var(--gold);
@@ -1014,7 +1023,7 @@ footer .author {
 
 .pulse {
   position: absolute;
-  top: calc(2.5rem + 1px);
+  top: calc(var(--line-top) + 1px);
   width: 0.8rem;
   height: 0.8rem;
   border-radius: 50%;
@@ -1042,6 +1051,107 @@ footer .author {
   font-size: clamp(1.375rem, 2.6vw, 1.875rem);
   font-weight: 400;
   line-height: 1.25;
+}
+
+/* The slowest remote session. The form, the button and the lines are those of the message. */
+.remote {
+  scroll-margin-top: 3rem;
+}
+
+.remote-try {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+  gap: 1.5rem 4rem;
+  margin-top: 2rem;
+}
+
+.remote-try form,
+.remote-try .honest {
+  margin-top: 0;
+}
+
+.remote-sent {
+  margin-top: 2rem;
+  overflow-wrap: anywhere;
+}
+
+.remote-sent span {
+  color: var(--gold);
+}
+
+.remote-row {
+  margin-top: 2rem;
+}
+
+.remote-ends {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 2rem;
+  line-height: 1.3;
+}
+
+.remote-ends span + span {
+  color: var(--probe, var(--text));
+  text-align: right;
+  text-wrap: balance;
+}
+
+.remote-row .track {
+  --line-top: 0.9rem;
+  height: 1.8rem;
+  margin-top: 0;
+}
+
+.going {
+  animation: there-and-back linear both;
+}
+
+.track-done.going {
+  animation-name: there;
+}
+
+@keyframes there-and-back {
+  0%,
+  100% {
+    left: 0;
+  }
+
+  50% {
+    left: 100%;
+  }
+}
+
+@keyframes there {
+  0% {
+    width: 0;
+  }
+
+  50%,
+  100% {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .going {
+    display: none;
+  }
+}
+
+.stories {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 2.5rem 4rem;
+  margin-top: 3.5rem;
+}
+
+.stories article {
+  display: grid;
+  align-content: start;
+  gap: 0.9rem;
+  max-width: 40rem;
 }
 
 /* The Pale Blue Dot, across the whole screen. The text stands on the dark side, left of the band of light. */
