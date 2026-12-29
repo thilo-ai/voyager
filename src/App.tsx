@@ -110,7 +110,7 @@ export function App() {
           <a href="https://science.nasa.gov/3d-resources/voyager-probe-b/">Voyager Probe (B)</a>, NASA/Michael D. Carbajal. JPL lets anyone use the photos under its <a href="https://www.jpl.nasa.gov/jpl-image-use-policy">image use policy</a>. <a href={REPO}>Source code</a> under the MIT license.
         </p>
         <p>
-          Idea and direction: Igor Jeremić (<a href="https://github.com/ijdigital">@ijdigital</a> on GitHub). Built with{' '}
+          Idea and direction: <span className="author">Igor Jeremić</span> (<a href="https://github.com/ijdigital">@ijdigital</a> on GitHub). Built with{' '}
           <a href="https://thilo-ai.com">Thilo-AI</a>.
         </p>
         <p>This is an independent site. It is not affiliated with NASA.</p>

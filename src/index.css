@@ -565,6 +565,20 @@ footer p {
   color: var(--muted);
 }
 
+/* The latin file of Jost has c and a separate accent but no ć, and browsers put the two together wrongly. This takes the real letter from latin-ext. */
+@font-face {
+  font-family: 'Jost Latin Ext';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('@fontsource-variable/jost/files/jost-latin-ext-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+100-17F;
+}
+
+footer .author {
+  font-family: 'Jost Latin Ext', 'Jost Variable', 'Futura', 'Century Gothic', sans-serif;
+}
+
 @media (max-width: 64rem) {
   .hero {
     /* The record stands above the text here and has to leave with it. */
