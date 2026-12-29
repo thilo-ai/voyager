@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
-import { probes } from '../ephemeris'
+import { dataEnds, probes } from '../ephemeris'
 import { formatAu, formatClock, formatDay } from '../format'
 import { type Spot, placeLabels, useMedia } from '../labels'
 import { FlatJourney } from './FlatJourney'
@@ -28,7 +28,7 @@ function canDraw3D() {
   return context !== null
 }
 
-export default function Journey({ now }: { now: number }) {
+export default function Journey({ now, ended }: { now: number; ended: boolean }) {
   const light = useMedia(PHONE)
   const calm = useMedia('(prefers-reduced-motion: reduce)')
   const [flat, setFlat] = useState(() => !canDraw3D())
@@ -38,14 +38,14 @@ export default function Journey({ now }: { now: number }) {
       {calm || flat ? (
         <FlatJourney stops={timeline.stops} now={now} light={light} />
       ) : (
-        <Flight timeline={timeline} now={now} onFail={() => setFlat(true)} />
+        <Flight timeline={timeline} now={now} ended={ended} onFail={() => setFlat(true)} />
       )}
       <div id="now" />
     </>
   )
 }
 
-function Flight({ timeline, now, onFail }: { timeline: Timeline; now: number; onFail: () => void }) {
+function Flight({ timeline, now, ended, onFail }: { timeline: Timeline; now: number; ended: boolean; onFail: () => void }) {
   const section = useRef<HTMLElement>(null)
   const stage = useRef<HTMLDivElement>(null)
   const view = useRef<HTMLDivElement>(null)
@@ -67,7 +67,8 @@ function Flight({ timeline, now, onFail }: { timeline: Timeline; now: number; on
           <>
             <h2>How they got there</h2>
             <p>
-              Voyager 2 left Earth on August 20, 1977, and Voyager 1 on September 5. Scroll to move time forward to today. At each
+              Voyager 2 left Earth on August 20, 1977, and Voyager 1 on September 5. Scroll to move time forward to{' '}
+              {ended ? formatDay(dataEnds) : 'today'}. At each
               planet the camera stands still, and the photo and the path are to scale. The spacecraft are drawn far larger than they are.
             </p>
             <p>
@@ -87,14 +88,15 @@ function Flight({ timeline, now, onFail }: { timeline: Timeline; now: number; on
         to: timeline.length,
         body: (
           <>
-            <h3>Today</h3>
+            <h3>{ended ? 'The last known positions' : 'Today'}</h3>
             <p>Saturn sent Voyager 1 up, out of the plane of the planets. Neptune sent Voyager 2 down.</p>
+            {ended && <p>The saved positions end on {formatDay(dataEnds)}. Both have flown on since then.</p>}
           </>
         ),
       },
     ]
     return list
-  }, [timeline])
+  }, [timeline, ended])
 
   useEffect(() => {
     const host = stage.current!
@@ -207,7 +209,7 @@ function Flight({ timeline, now, onFail }: { timeline: Timeline; now: number; on
   }, [timeline, texts, now])
 
   return (
-    <section className="journey" ref={section} style={{ height: `${timeline.length + 100}svh` }} aria-label="The journey, 1977 to today">
+    <section className="journey" ref={section} style={{ height: `${timeline.length + 100}svh` }} aria-label={`The journey, 1977 to ${ended ? formatDay(dataEnds) : 'today'}`}>
       <div className="stage" ref={stage}>
         <div className="view" ref={view} aria-hidden="true">
           {/* A canvas keeps the settings it was first used with, so another scene gets a new one. */}

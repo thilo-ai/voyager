@@ -8,6 +8,8 @@ export interface ProbeState {
   earthKm: number
   earthKmPerSecond: number
   sunKm: number
+  /** How fast it moves away from the Sun. */
+  sunKmPerSecond: number
   /** Speed relative to the Sun. */
   speedKmPerSecond: number
 }
@@ -20,7 +22,10 @@ export const { lightKmPerSecond, kmPerAu } = horizons.constants
 export const LIGHT_DAY_KM = lightKmPerSecond * DAY_SECONDS
 
 const dailyStart = Date.parse(horizons.daily.start)
+export const dataStarts = new Date(dailyStart)
 export const dataEnds = new Date(Date.parse(horizons.daily.stop))
+/** After the end of the data everything stays at the last known positions. */
+export const knownAt = (ms: number) => Math.min(ms, dataEnds.getTime())
 
 export const probes = (['voyager1', 'voyager2'] as const).map((id) => ({ id, ...horizons.probes[id] }))
 export type Probe = (typeof probes)[number]
@@ -42,7 +47,8 @@ function interpolate(a: number[], b: number[], column: number, u: number) {
 /** Where a probe is at a moment, or null when the saved data does not cover it. */
 export function stateAt(probe: Probe, ms: number): ProbeState | null {
   const day = (ms - dailyStart) / DAY_MS
-  const index = Math.floor(day)
+  // The last row has none after it, so it closes the day before.
+  const index = day === probe.daily.length - 1 ? day - 1 : Math.floor(day)
   const a = probe.daily[index]
   const b = probe.daily[index + 1]
   if (!a || !b) return null
@@ -52,8 +58,21 @@ export function stateAt(probe: Probe, ms: number): ProbeState | null {
     earthKm: interpolate(a, b, 0, u),
     earthKmPerSecond: linear(1),
     sunKm: interpolate(a, b, 2, u),
+    sunKmPerSecond: linear(3),
     speedKmPerSecond: linear(4),
   }
+}
+
+/**
+ * When a signal that leaves Earth at `sentMs` reaches the probe, and how far it goes. The probe flies on
+ * while the signal is under way, almost straight away from the Sun, so the signal has to catch up with it.
+ * Earth's own motion after the signal has left makes no difference.
+ */
+export function signalTo(probe: Probe, sentMs: number) {
+  const state = stateAt(probe, sentMs)
+  if (!state) return null
+  const seconds = state.earthKm / (lightKmPerSecond - state.sunKmPerSecond)
+  return { seconds, km: seconds * lightKmPerSecond, arrivesMs: sentMs + seconds * 1000 }
 }
 
 /** Position on the path since launch, in astronomical units from the Sun. */

@@ -14,6 +14,18 @@ const localMoment = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
 })
 
+const exactMoment = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  hour: 'numeric',
+  minute: '2-digit',
+  second: '2-digit',
+  timeZoneName: 'short',
+})
+const exactClock = new Intl.DateTimeFormat('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'UTC' })
+
 export const formatWhole = (value: number) => whole.format(value)
 export const formatOne = (value: number) => oneDecimal.format(value)
 export const formatTwo = (value: number) => twoDecimals.format(value)
@@ -23,6 +35,9 @@ export const formatMonth = (date: Date) => month.format(date)
 export const formatDay = (date: Date) => day.format(date)
 export const formatClock = (date: Date) => `${clock.format(date)} UT`
 export const formatLocal = (ms: number) => localMoment.format(ms)
+/** To the second, in the visitor's time zone. */
+export const formatExactLocal = (ms: number) => exactMoment.format(ms)
+export const formatExactUt = (ms: number) => `${day.format(ms)}, ${exactClock.format(ms)} UT`
 
 export function formatDuration(totalSeconds: number) {
   const seconds = Math.floor(totalSeconds)
