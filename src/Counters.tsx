@@ -1,5 +1,5 @@
-import { type Probe, kmPerAu, lightKmPerSecond, probes, stateAt } from './ephemeris'
-import { formatDuration, formatOne, formatTwo, formatWhole } from './format'
+import { type Probe, lightKmPerSecond, probes, stateAt } from './ephemeris'
+import { formatAu, formatDuration, formatOne, formatTwo, formatWhole } from './format'
 import { useNow } from './useNow'
 
 const CONSTELLATIONS: Record<string, string> = { Oph: 'Ophiuchus', Pav: 'Pavo' }
@@ -66,7 +66,7 @@ export function Comparison({ openedAt }: { openedAt: number }) {
       </thead>
       <tbody>
         {row('A radio signal takes', (s) => formatDuration(s.earthKm / lightKmPerSecond))}
-        {row('Distance from the Sun', (s) => `${formatTwo(s.sunKm / kmPerAu)} au`)}
+        {row('Distance from the Sun', (s) => formatAu(s.sunKm))}
         {row('Speed, relative to the Sun', (s) => `${formatTwo(s.speedKmPerSecond)} km/s`)}
         {row('Flown since you opened this page', (s) => `${formatWhole((s.speedKmPerSecond * (now - openedAt)) / 1000)} km`)}
         {row('Distance from Earth changes by', (s) =>

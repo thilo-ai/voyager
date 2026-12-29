@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Suspense, lazy, useState } from 'react'
 import { Comparison, Counters } from './Counters'
 import { FlightMap } from './FlightMap'
 import { LightRuler } from './LightRuler'
@@ -6,6 +6,7 @@ import { dataEnds, lightDayReached, probes, source, stateAt } from './ephemeris'
 import { formatDay, formatMonth } from './format'
 import record from './golden-record.webp'
 
+const Journey = lazy(() => import('./journey/Journey'))
 const REPO = 'https://github.com/thilo-ai/voyager'
 const [voyager1] = probes
 const reached = lightDayReached(voyager1)
@@ -39,6 +40,10 @@ export function App() {
       </header>
 
       <main>
+        <Suspense fallback={<div className="journey-space" />}>
+          <Journey now={Math.min(openedAt, dataEnds.getTime())} />
+        </Suspense>
+
         {covered && (
           <>
             <section>
@@ -72,15 +77,17 @@ export function App() {
         <h2>Where the numbers come from</h2>
         <p>
           Every position is from <a href={source.site}>{source.name}</a>, retrieved on {formatDay(new Date(source.retrieved))} and{' '}
-          <a href={`${REPO}/blob/main/src/data/horizons.json`}>saved with the exact requests</a>. The page calculates the moments
-          in between in your browser.
+          <a href={`${REPO}/tree/main/src/data`}>saved with the exact requests</a>. The page calculates the moments in between in
+          your browser.
         </p>
         <p>
           These are predictions, not live tracking. JPL fitted the paths to tracking data that ends in {voyager1.trackedUntil}, so
-          the last digits show the motion, not the precision.
+          the last digits show the motion, not the precision. The early paths are rougher: before 1981 for Voyager 1 and before
+          the end of August 1989 for Voyager 2, Horizons has the mission’s design path, matched to the main events of the flight.
         </p>
         <p>
-          Golden Record photo: NASA/JPL. <a href={REPO}>Source code</a> under the MIT license.
+          Golden Record photo: NASA/JPL. The planet photos are by the Voyagers, credited where they appear, with the black sky cut
+          out. JPL lets anyone use them under its <a href="https://www.jpl.nasa.gov/jpl-image-use-policy">image use policy</a>. <a href={REPO}>Source code</a> under the MIT license.
         </p>
       </footer>
     </>

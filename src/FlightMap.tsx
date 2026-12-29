@@ -1,4 +1,5 @@
 import { type PointerEvent, useEffect, useMemo, useRef, useState } from 'react'
+import { BASELINE, LINE_HEIGHT, type Point, type Spot, placeLabels, textWidth, useFonts } from './labels'
 import { LIGHT_DAY_KM, type Vector, kmPerAu, orbits, pathUntil, positionAt, probes } from './ephemeris'
 
 const LIGHT_DAY_AU = LIGHT_DAY_KM / kmPerAu
@@ -11,6 +12,7 @@ const OUTER_ORBIT_AU = Math.max(...orbits.flatMap((orbit) => orbit.points.map(([
 
 /** Both flights to scale, seen from any side. Drawn from the Horizons paths. */
 export function FlightMap({ now }: { now: number }) {
+  useFonts()
   const [turn, setTurn] = useState(103)
   const [tilt, setTilt] = useState(14)
   const [phone, setPhone] = useState(PHONE.matches)
@@ -48,6 +50,23 @@ export function FlightMap({ now }: { now: number }) {
   }
   const line = (points: Vector[]) => 'M' + points.map((p) => place(p).map((n) => n.toFixed(1)).join(' ')).join('L')
 
+  const texts = new Map<string, { text: string; size: number; className: string }>()
+  const spots: Spot[] = []
+  const add = (key: string, [x, y]: number[], text: string, size: number, className: string, needed: boolean) => {
+    texts.set(key, { text, size, className })
+    spots.push({ key, x, y, width: textWidth(text, size) + 2, height: size * LINE_HEIGHT, gap: needed ? 12 : 9, needed })
+  }
+  for (const { probe, here } of flights) {
+    add(probe.id, place(here), probe.name, phone ? 30 : 22, `name ${probe.id}`, true)
+    for (const year of YEARS) {
+      const at = place(positionAt(probe, Date.UTC(year, 0, 1)))
+      // Near the Sun the years would sit on top of each other.
+      if (Math.hypot(at[0] - originX, at[1] - originY) > 130) add(`${probe.id} ${year}`, at, String(year), phone ? 26 : 16, 'year-label', false)
+    }
+  }
+  const lines = flights.map(({ path }) => path.map((point) => place(point) as unknown as Point))
+  const labels = placeLabels(spots, { left: 2, top: 2, right: WIDTH - 2, bottom: HEIGHT - 2 }, lines)
+
   const onPointerDown = (event: PointerEvent<SVGSVGElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId)
     drag.current = { x: event.clientX, y: event.clientY, turn, tilt }
@@ -79,42 +98,23 @@ export function FlightMap({ now }: { now: number }) {
         ))}
         {flights.map(({ probe, path, here }) => {
           const [x, y] = place(here)
-          const labelAbove = x > WIDTH - 140
-          // Year labels stand beside the line, on the side away from the other probe.
-          const [fromX, fromY] = place(positionAt(probe, Date.UTC(2000, 0, 1)))
-          const length = Math.hypot(x - fromX, y - fromY) || 1
-          const side = (y < originY ? 1 : -1) * (x < fromX ? -1 : 1)
-          const offX = ((y - fromY) / length) * side
-          const offY = (-(x - fromX) / length) * side
-          const gap = phone ? 18 : 13
           return (
             <g key={probe.id} className={probe.id}>
               <path className="flight" d={line(path)} />
               {YEARS.map((year) => {
                 const [tx, ty] = place(positionAt(probe, Date.UTC(year, 0, 1)))
-                // Near the Sun the labels would sit on top of each other.
-                const roomy = Math.hypot(tx - originX, ty - originY) > 130
-                return (
-                  <g key={year} className="year">
-                    <circle cx={tx} cy={ty} r="2.6" />
-                    {roomy && (
-                      <text
-                        x={tx + offX * gap}
-                        y={ty + offY * gap}
-                        textAnchor={offX < -0.3 ? 'end' : offX > 0.3 ? 'start' : 'middle'}
-                        dominantBaseline="middle"
-                      >
-                        {year}
-                      </text>
-                    )}
-                  </g>
-                )
+                return <circle key={year} className="year" cx={tx} cy={ty} r="2.6" />
               })}
               <circle className="here" cx={x} cy={y} r="6" />
-              <text className="name" x={x + (labelAbove ? 0 : 14)} y={y + (labelAbove ? -22 : 6)} textAnchor={labelAbove ? 'middle' : 'start'}>
-                {probe.name}
-              </text>
             </g>
+          )
+        })}
+        {[...labels].map(([key, box]) => {
+          const { text, size, className } = texts.get(key)!
+          return (
+            <text key={key} className={className} style={{ fontSize: size }} x={box.left} y={box.top + size * BASELINE}>
+              {text}
+            </text>
           )
         })}
         <circle className="sun" cx={originX} cy={originY} r="3.5" />
