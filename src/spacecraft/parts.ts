@@ -56,8 +56,9 @@ export const parts = [
       'A gold-plated copper disc, 30 centimeters across, with sounds and pictures of Earth for anyone who might find it: 115 images, greetings in 55 languages and 90 minutes of music.',
       'What you see is its cover. The engraving explains how to play the record and where it came from.',
     ],
+    more: { href: '/golden-record/', name: 'Open the Golden Record' },
     place: { at: [0.96, 0, 0], box: [[0.88, -0.2, -0.2], [1, 0.2, 0.2]], from: [1, 0.12, 0.25], fill: 0.42 },
   },
-] satisfies { id: string; name: string; text: string[]; place: Place }[]
+] satisfies { id: string; name: string; text: string[]; more?: { href: string; name: string }; place: Place }[]
 
 export type PartId = (typeof parts)[number]['id']

@@ -1,0 +1,266 @@
+.record-page {
+  padding-top: 2rem;
+}
+
+/* The text on the left and the cover beside it. */
+.cover {
+  display: grid;
+  grid-template: 'intro photo' auto 'list photo' 1fr / minmax(0, 25rem) minmax(0, 1fr);
+  gap: 1.5rem clamp(1.5rem, 4vw, 4rem);
+}
+
+.cover-intro {
+  grid-area: intro;
+  display: grid;
+  gap: 1rem;
+}
+
+.cover-intro h1 {
+  max-width: none;
+  font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+}
+
+.cover-list {
+  grid-area: list;
+}
+
+.cover-photo {
+  grid-area: photo;
+  position: sticky;
+  top: 1rem;
+  align-self: start;
+  justify-self: center;
+  width: min(100%, 100svh - 2rem);
+  aspect-ratio: 1;
+}
+
+.cover-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  clip-path: circle(48.4% at 50% 50.2%);
+}
+
+.cover-photo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shade {
+  fill: var(--space);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+
+.dimmed .shade {
+  opacity: 0.68;
+}
+
+.cover-photo mask g {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.cover-photo mask [stroke-width] {
+  fill: none;
+  stroke: #000;
+  stroke-linejoin: round;
+  stroke-opacity: 0.22;
+}
+
+.cover-photo mask .near {
+  opacity: 0.6;
+}
+
+.cover-photo mask .lit {
+  opacity: 1;
+}
+
+.drawing {
+  fill: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* jsudc in the colors and the type of the site. Its own --muted is a background, so the muted text goes by another name in here. */
+.contents {
+  --quiet: var(--muted);
+}
+
+.contents .udc-data-view {
+  --font-sans: inherit;
+  --radius: 0;
+  --background: var(--space);
+  --surface: var(--space);
+  --surface-raised: var(--space);
+  --foreground: var(--text);
+  --muted: #17110a;
+  --muted-foreground: var(--quiet);
+  --border: var(--line);
+  --input: var(--quiet);
+  --ring: var(--gold);
+  --primary: var(--gold);
+  --primary-foreground: var(--space);
+  --hover: #17110a;
+  --udc-toolbar-control-height: 2.75rem;
+  --udc-toolbar-font-size: 1.125rem;
+  --udc-toolbar-line-height: 1.5;
+  --udc-toolbar-gap: 1rem 1.5rem;
+  --udc-search-width: min(100%, 24rem);
+  --udc-search-shadow: none;
+  --udc-search-inset: 2.75rem;
+  --udc-search-icon-inset: 0.9rem;
+  --udc-count-font-size: 1rem;
+  margin-top: 2rem;
+  color-scheme: dark;
+  font: inherit;
+}
+
+.contents .udc-toolbar {
+  padding: 0 0 1.25rem;
+}
+
+/* The site's outline and jsudc's ring would be two frames. This one lies on the border. */
+.contents .udc-search input:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  box-shadow: none;
+}
+
+.kinds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+}
+
+.kinds button {
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--quiet);
+  font: inherit;
+  cursor: pointer;
+}
+
+.kinds button:hover {
+  color: var(--text);
+}
+
+.kinds button[aria-pressed='true'] {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 0.4em;
+}
+
+.contents-note {
+  min-height: 24rem;
+  padding-top: 2rem;
+  color: var(--quiet);
+}
+
+.group {
+  padding-block: 2rem 1rem;
+}
+
+.group h3 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.group h3 span {
+  margin-left: 0.3em;
+  color: var(--quiet);
+}
+
+.group ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 16.5rem), 1fr));
+  gap: 1rem;
+  margin: 1.25rem 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  font-size: 1rem;
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+
+.card h4 {
+  margin: 0;
+  color: var(--gold);
+  font-size: 1.1875rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+.card-original {
+  font-size: 1.125rem;
+}
+
+.card-original + p {
+  color: var(--quiet);
+}
+
+.card-by {
+  display: grid;
+  margin-top: auto;
+  color: var(--quiet);
+}
+
+.card-number {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--quiet);
+}
+
+/* Every mark the same size, however long the number is. */
+.card-number .engraved {
+  width: auto;
+  height: 0.75rem;
+  margin: 0;
+  stroke: var(--gold);
+}
+
+/* The cover stays in place while the list scrolls under it. */
+@media (max-width: 52rem) {
+  .cover {
+    grid-template: 'intro' 'photo' 'list' / minmax(0, 1fr);
+  }
+
+  .cover-photo {
+    z-index: 1;
+    top: 0;
+    width: 100%;
+    aspect-ratio: auto;
+    background: var(--space);
+  }
+
+  .cover-photo img {
+    width: min(100%, 50svh);
+    margin-inline: auto;
+  }
+
+  .cover-photo svg {
+    inset: 0 auto auto 50%;
+    width: min(100%, 50svh);
+    height: auto;
+    translate: -50% 0;
+  }
+
+  .cover-list .craft-list li {
+    scroll-margin-block: min(100vw, 52svh) 1rem;
+  }
+}

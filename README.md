@@ -1,6 +1,6 @@
 # voyager
 
-A site that shows where Voyager 1 and Voyager 2 are right now, with live counters, and a page (`/spacecraft/`) with a 3D model of the spacecraft to turn, zoom and read about. React, TypeScript and Vite, frontend only.
+A site that shows where Voyager 1 and Voyager 2 are right now, with live counters, a page (`/spacecraft/`) with a 3D model of the spacecraft to turn, zoom and read about, and a page (`/golden-record/`) about the Golden Record: its engraved cover explained, and everything on it to search. React, TypeScript and Vite, frontend only.
 
 ```bash
 npm install
@@ -27,10 +27,16 @@ Phones get a lighter 3D scene: smaller photos, fewer points on the paths and a l
 
 In the journey the spacecraft are drawn far larger than they are, with the antenna towards Earth. How they are turned around that line is not from flight data.
 
+## The Golden Record
+
+`src/record/drawings.ts` has the outlines of the drawings on the cover, in pixels of the photo, and what they mean. `src/record/contents.json` lists everything on the record. The list and the translations of the greetings follow [NASA](https://science.nasa.gov/mission/voyager/golden-record-contents/). The order, the greetings in their own languages and some names are from [Wikipedia](https://en.wikipedia.org/wiki/Contents_of_the_Voyager_Golden_Record), CC BY-SA 4.0. There is no audio and there are no pictures from the record, because the music and most of the pictures are under copyright.
+
+The search and the cards use [jsudc](https://jsudc.dev). It expects a server, and the site has none, so `src/record/library.ts` gives its client a `fetch` that answers from `contents.json`.
+
 ## Deploy
 
 Every push to `main` builds the site and copies it to https://voyager.demo.thilo-ai.com. The workflow needs three repository secrets: `DEPLOY_JUMP_KEY`, `DEPLOY_KEY` and `DEPLOY_KNOWN_HOSTS`. `DEPLOY_KEY` must be a key limited to this site's folder, because the deploy deletes everything there that is not in the build.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The Golden Record photo and the planet photos are by NASA/JPL, the 3D model is by NASA/Michael D. Carbajal, and none of them are covered by it. The planet photos can be used under the [JPL image use policy](https://www.jpl.nasa.gov/jpl-image-use-policy).
+MIT, see [LICENSE](LICENSE). The Golden Record photo and the planet photos are by NASA/JPL, the 3D model is by NASA/Michael D. Carbajal, and none of them are covered by it. Neither are the parts of `src/record/contents.json` from Wikipedia. The planet photos can be used under the [JPL image use policy](https://www.jpl.nasa.gov/jpl-image-use-policy).
