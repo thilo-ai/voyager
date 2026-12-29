@@ -1,0 +1,88 @@
+import { useState } from 'react'
+import { Comparison, Counters } from './Counters'
+import { FlightMap } from './FlightMap'
+import { LightRuler } from './LightRuler'
+import { dataEnds, lightDayReached, probes, source, stateAt } from './ephemeris'
+import { formatDay, formatMonth } from './format'
+import record from './golden-record.webp'
+
+const REPO = 'https://github.com/thilo-ai/voyager'
+const [voyager1] = probes
+const reached = lightDayReached(voyager1)
+
+export function App() {
+  const [openedAt] = useState(Date.now)
+  const covered = probes.every((probe) => stateAt(probe, openedAt))
+
+  return (
+    <>
+      <header className="hero">
+        <img className="record" src={record} width="1400" height="1400" alt="The gold-plated cover of the Voyager Golden Record, engraved with instructions for playing it" />
+        <div className="hero-text">
+          <h1>Where the Voyagers are right now</h1>
+          <p className="intro">
+            Two spacecraft left Earth in {voyager1.launchYear}, each carrying a golden record. Both are still flying outward.
+          </p>
+          {covered ? (
+            <>
+              <Counters />
+              <p className="key">
+                The marks are the same distance in binary, written the way the record’s cover does it: an upright mark is one, a dash is zero.
+              </p>
+            </>
+          ) : (
+            <p className="notice" role="alert">
+              The saved positions don’t cover today’s date. They end on {formatDay(dataEnds)}.
+            </p>
+          )}
+        </div>
+      </header>
+
+      <main>
+        {covered && (
+          <>
+            <section>
+              <Comparison openedAt={openedAt} />
+            </section>
+
+            <section>
+              <h2>One day away, at the speed of light</h2>
+              {reached && (
+                <p className="lead">
+                  In {formatMonth(reached)}, Voyager 1 became the first human-made object to reach one light-day from Earth. A
+                  radio signal now needs more than a day to get there, and as long again to come back.
+                </p>
+              )}
+              <LightRuler />
+            </section>
+
+            <section>
+              <h2>One went up, the other went down</h2>
+              <p className="lead">
+                The planets circle the Sun in nearly the same plane. Saturn bent Voyager 1’s path above it, and Neptune bent
+                Voyager 2’s below it. Drag the map to look from another side.
+              </p>
+              <FlightMap now={openedAt} />
+            </section>
+          </>
+        )}
+      </main>
+
+      <footer>
+        <h2>Where the numbers come from</h2>
+        <p>
+          Every position is from <a href={source.site}>{source.name}</a>, retrieved on {formatDay(new Date(source.retrieved))} and{' '}
+          <a href={`${REPO}/blob/main/src/data/horizons.json`}>saved with the exact requests</a>. The page calculates the moments
+          in between in your browser.
+        </p>
+        <p>
+          These are predictions, not live tracking. JPL fitted the paths to tracking data that ends in {voyager1.trackedUntil}, so
+          the last digits show the motion, not the precision.
+        </p>
+        <p>
+          Golden Record photo: NASA/JPL. <a href={REPO}>Source code</a> under the MIT license.
+        </p>
+      </footer>
+    </>
+  )
+}
