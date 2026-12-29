@@ -162,9 +162,11 @@ function Flight({ timeline, now, ended, onFail }: { timeline: Timeline; now: num
         }
         const frame = { left: 6, top: 6, right: size.width - 6, bottom: size.height - 6 }
         const rooms = placeLabels(spots, frame, shown.lines, shown.discs, places)
+        const hidden = shown.labels.filter((label) => label.hidden).map((label) => label.id as string)
         for (const { id, element } of labels) {
           const room = rooms.get(id)
-          element.classList.toggle('shown', room !== undefined)
+          // A hidden name still moves along while it fades.
+          element.classList.toggle('shown', room !== undefined && !hidden.includes(id))
           if (room) element.style.transform = `translate(${room.left.toFixed(1)}px, ${room.top.toFixed(1)}px)`
         }
       }

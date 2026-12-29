@@ -41,6 +41,11 @@ const PROBES: { id: ProbeId; flown: string; ahead: string }[] = [
 ]
 /** Nothing touches the very edge of the picture. */
 const FILL = 0.92
+/**
+ * A probe has no name this close to a planet that is more than a dot, in pixels. The name goes `early`, so that
+ * it has faded in time, and comes back a little further out, both in hundredths of the screen height.
+ */
+const NAMELESS = { dot: 10, near: 170, light: 0.75, early: 6, back: 4 }
 
 export interface Label {
   id: ProbeId | PlanetName | 'Sun'
@@ -49,6 +54,8 @@ export interface Label {
   visible: boolean
   /** How far the picture of it reaches around the point, in pixels. */
   reach?: number
+  /** Its probe is at a planet, where the name would only be in the way. */
+  hidden?: boolean
 }
 
 interface View {
@@ -472,6 +479,8 @@ export function createScene(canvas: HTMLCanvasElement, timeline: Timeline, now: 
   let width = 1
   let height = 1
   let stills: View[] = []
+  /** Where in the journey each flyby hides the name of its probe. */
+  let nameless: { id: ProbeId; from: number; to: number; hidden: boolean }[] = []
 
   function viewAt({ ms, overview, stop, transit }: Moment): View {
     const still = stills[stop]
@@ -490,11 +499,42 @@ export function createScene(canvas: HTMLCanvasElement, timeline: Timeline, now: 
     }
   }
 
+  function aim(moment: Moment) {
+    const view = viewAt(moment)
+    camera.position.copy(view.focus).addScaledVector(towards(view.azimuth, view.elevation), view.distance)
+    camera.lookAt(view.focus)
+    camera.near = view.distance * 0.01
+    camera.far = view.distance * 4 + 6e10
+    camera.aspect = width / height
+    camera.updateProjectionMatrix()
+    camera.updateMatrixWorld()
+    return view
+  }
+
   const project = (position: Vector3) => {
     const p = position.clone().applyMatrix4(camera.matrixWorldInverse)
     const inFront = p.z < 0
     p.applyMatrix4(camera.projectionMatrix)
     return { x: ((p.x + 1) / 2) * width, y: ((1 - p.y) / 2) * height, inFront }
+  }
+
+  /** One stretch around the still camera, from the first to the last position with the probe near the planet. */
+  function namelessAt({ probe, planet }: Stop, i: number) {
+    const [before, still, after] = timeline.segments.slice(2 * i)
+    const radius = planets[planet].radius * (planet === 'Saturn' ? RINGS.outer : 1)
+    let [from, to] = [still.start, still.start + still.length]
+    for (let position = before.start + before.length / 2; position <= after.start + after.length / 2; position++) {
+      const moment = timeline.momentAt(position)
+      aim(moment)
+      const globeAt = vector(planetAt(planet, moment.ms))
+      const pixels = (radius / globeAt.distanceTo(camera.position) / TAN) * (height / 2)
+      const [middle, here] = [project(globeAt), project(vector(probeAt(probe, moment.ms)))]
+      const near = pixels + NAMELESS.near * (light ? NAMELESS.light : 1)
+      if (pixels <= NAMELESS.dot || Math.hypot(here.x - middle.x, here.y - middle.y) >= near) continue
+      from = Math.min(from, position)
+      to = Math.max(to, position)
+    }
+    return { id: probe, from: from - NAMELESS.early, to: to + NAMELESS.early, hidden: false }
   }
 
   /** The parts of both paths that are on screen, for the labels to stay clear of. */
@@ -525,19 +565,17 @@ export function createScene(canvas: HTMLCanvasElement, timeline: Timeline, now: 
       renderer.setPixelRatio(Math.min(devicePixelRatio, light ? 1.5 : 2))
       renderer.setSize(width, height, false)
       stills = stops.map((stop) => stillView(stop, width / height, light))
+      nameless = stops.map(namelessAt)
     },
 
     render(position: number) {
       const moment = timeline.momentAt(position)
       const { ms, overview, stop } = moment
-      const view = viewAt(moment)
-      camera.position.copy(view.focus).addScaledVector(towards(view.azimuth, view.elevation), view.distance)
-      camera.lookAt(view.focus)
-      camera.near = view.distance * 0.01
-      camera.far = view.distance * 4 + 6e10
-      camera.aspect = width / height
-      camera.updateProjectionMatrix()
-      camera.updateMatrixWorld()
+      const view = aim(moment)
+      for (const stretch of nameless) {
+        const more = stretch.hidden ? NAMELESS.back : 0
+        stretch.hidden = position >= stretch.from - more && position <= stretch.to + more
+      }
       photos[stop].load()
       photos[stop + 1]?.load()
 
@@ -565,7 +603,7 @@ export function createScene(canvas: HTMLCanvasElement, timeline: Timeline, now: 
         }
         probeDots[i].points.position.copy(here)
         const { x, y, inFront } = project(here)
-        labels.push({ id, x, y, visible: launched && inFront })
+        labels.push({ id, x, y, visible: launched && inFront, hidden: nameless.some((stretch) => stretch.id === id && stretch.hidden) })
       })
 
       const [one, two] = labels
