@@ -18,8 +18,14 @@ export function Spacecraft() {
     setChosen(id)
     viewer.current?.show(id)
   }
-  const pick = useRef(choose)
-  pick.current = choose
+  // On the model, a second click on a part with a page of its own opens the page.
+  const pickOnModel = (id: PartId) => {
+    const more = parts.find((part) => part.id === id)?.more
+    if (more && chosen === id) location.assign(more.href)
+    else choose(id)
+  }
+  const pick = useRef(pickOnModel)
+  pick.current = pickOnModel
 
   useEffect(() => {
     let gone = false
@@ -71,12 +77,13 @@ export function Spacecraft() {
         {failed ? (
           <div className="craft-parts">
             <p>The 3D model can’t be shown in this browser. Here is a picture of it, and what the main parts do.</p>
-            {parts.map(({ id, name, text }) => (
+            {parts.map(({ id, name, text, more }) => (
               <article key={id}>
                 <h2>{name}</h2>
                 {text.map((paragraph) => (
                   <p key={paragraph}>{paragraph}</p>
                 ))}
+                {more && <a href={more.href}>{more.name}</a>}
               </article>
             ))}
           </div>
@@ -84,7 +91,7 @@ export function Spacecraft() {
           <>
             <p>Both Voyagers have the same design. Drag the model to turn it, scroll or pinch to zoom.</p>
             <ul className="craft-list" ref={list} aria-live="polite">
-              {parts.map(({ id, name, text }) => (
+              {parts.map(({ id, name, text, more }) => (
                 <li key={id} className={chosen === id ? 'chosen' : ''}>
                   <h2>
                     <button type="button" aria-expanded={chosen === id} onClick={() => choose(id)}>
@@ -96,6 +103,7 @@ export function Spacecraft() {
                       {text.map((paragraph) => (
                         <p key={paragraph}>{paragraph}</p>
                       ))}
+                      {more && <a href={more.href}>{more.name}</a>}
                       <button type="button" className="whole" onClick={() => choose(null)}>
                         Show the whole spacecraft
                       </button>
@@ -130,9 +138,9 @@ export function Spacecraft() {
                 </g>
               ))}
             </svg>
-            {parts.map(({ id, name }) => (
-              <button key={id} type="button" data-part={id} aria-pressed={chosen === id}>
-                <span>{name}</span>
+            {parts.map(({ id, name, more }) => (
+              <button key={id} type="button" data-part={id} aria-pressed={chosen === id} className={more && chosen === id ? 'opens' : ''}>
+                <span>{more && chosen === id ? more.name : name}</span>
               </button>
             ))}
             {state === 'loading' && <p className="craft-loading">Loading the model…</p>}

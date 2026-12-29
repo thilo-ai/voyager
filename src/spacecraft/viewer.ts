@@ -44,6 +44,10 @@ const boxOf = (id: PartId) => new Box3(new Vector3(...places[id].box[0]), new Ve
 const MAST = new Line3(new Vector3(0, 0.5, 1.2), new Vector3(0, 8.8, 12.55))
 const DISH = new Vector3(0, 1.2, 0)
 const DISH_RADIUS = 1.9
+const RECORD_RADIUS = 0.15
+/** From a point to its label, and from the labels to the edge of the picture, in pixels. */
+const GAP = 16
+const EDGE = 6
 /** Is this point of the model on the part? The boom runs at a slant, so its box holds more than the boom. */
 const isOn = (id: PartId, point: Vector3) =>
   id === 'boom' ? MAST.closestPointToPoint(point, true, new Vector3()).distanceTo(point) < 0.4 : boxOf(id).containsPoint(point)
@@ -198,19 +202,28 @@ export function createViewer(pieces: Piece[], host: HTMLElement, canvas: HTMLCan
   function drawLabels(elapsed: number) {
     const spots: Spot[] = []
     const points = new Map(labels.map(({ id }) => [id, project(new Vector3(...places[id].at))]))
+    const discAt = (centre: Vector3, radius: number) => ({ ...project(centre), r: ((radius / camera.position.distanceTo(centre) / TAN) * height) / 2 })
     for (const { id, button } of labels) {
       const { x, y, inside } = points.get(id)!
-      if (inside) spots.push({ key: id, x, y, width: button.offsetWidth, height: button.offsetHeight, gap: 16, needed: true })
+      const [w, h] = [button.offsetWidth, button.offsetHeight]
+      let gap = GAP
+      if (id === 'record' && part === id) {
+        // Beside the disc, however large it is. Zoomed in further than that, at the edge of the picture.
+        const { r } = discAt(new Vector3(...places[id].at), RECORD_RADIUS)
+        const room = Math.max(width - x - w, x - w, height - y - h, y - h) - EDGE - 1
+        gap = Math.max(GAP, Math.min(r + GAP, room))
+      }
+      if (inside) spots.push({ key: id, x, y, width: w, height: h, gap, needed: true })
     }
-    const discAt = (centre: Vector3, radius: number) => ({ ...project(centre), r: ((radius / camera.position.distanceTo(centre) / TAN) * height) / 2 })
-    const discs = [discAt(DISH, DISH_RADIUS)]
+    // This close to the record, the circle of the dish would cover the whole picture.
+    const discs = part === 'record' ? [] : [discAt(DISH, DISH_RADIUS)]
     // Up close, the label stands beside the part instead of on it. The boom is a line already.
     if (part && part !== 'boom') {
       const box = boxOf(part)
-      discs.push(discAt(box.getCenter(new Vector3()), box.getSize(new Vector3()).length() / 2.6))
+      discs.push(discAt(box.getCenter(new Vector3()), part === 'record' ? RECORD_RADIUS : box.getSize(new Vector3()).length() / 2.6))
     }
     const mast = [project(MAST.start), project(MAST.end)].map(({ x, y }) => [x, y] as const)
-    const rooms = placeLabels(spots, { left: 6, top: 6, right: width - 6, bottom: height - 6 }, [mast], discs, chosen)
+    const rooms = placeLabels(spots, { left: EDGE, top: EDGE, right: width - EDGE, bottom: height - EDGE }, [mast], discs, chosen)
     let moving = false
     for (const { id, button, line, dot } of labels) {
       const room = rooms.get(id)
