@@ -1,9 +1,14 @@
 import {
+  AlwaysDepth,
+  AmbientLight,
   CanvasTexture,
   Color,
+  Group,
+  Matrix4,
   Mesh,
   PerspectiveCamera,
   PlaneGeometry,
+  PointLight,
   Points,
   BufferGeometry,
   Float32BufferAttribute,
@@ -24,6 +29,7 @@ import { type ProbeId, type Vector, kmPerAu } from '../ephemeris'
 import { photoUrl } from './photos'
 import { type PlanetName, NIGHT, type Stretch, launches, planetAt, planetNames, planetPath, planets, probeAt, probePath } from './paths'
 import type { Point } from '../labels'
+import { type Piece, loadVoyager } from '../voyager-model'
 import { type Moment, type Stop, type Timeline, smooth } from './timeline'
 
 const FOV = 24
@@ -41,6 +47,8 @@ export interface Label {
   x: number
   y: number
   visible: boolean
+  /** How far the picture of it reaches around the point, in pixels. */
+  reach?: number
 }
 
 interface View {
@@ -362,6 +370,52 @@ function globe(name: PlanetName) {
   }
 }
 
+/** The model's length from the cameras to the tip of the boom, in metres. */
+const CRAFT_LENGTH = 19
+/** How long it is on screen: with the camera at a planet, and with the whole journey in view. */
+const CRAFT_PIXELS = { still: 230, overview: 130, light: 0.62 }
+/** Smaller than this it is only a smudge, and the dot says more. */
+const CRAFT_SMALLEST = 34
+
+/**
+ * A Voyager, drawn far larger than it is, with its antenna towards Earth. It is enormous next to a planet's
+ * real size, so its own depth would cut into the globe. After it is drawn, a second pass gives all of it the
+ * depth of the probe itself: a planet or a ring hides it exactly when the probe is behind.
+ */
+function craft(pieces: Piece[]) {
+  const group = new Group()
+  const flat = new ShaderMaterial({
+    colorWrite: false,
+    depthFunc: AlwaysDepth,
+    vertexShader: /* glsl */ `
+      void main() {
+        vec4 middle = projectionMatrix * modelViewMatrix[3];
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+        gl_Position.z = middle.z / middle.w * gl_Position.w;
+      }`,
+    fragmentShader: 'void main() { gl_FragColor = vec4(1.0); }',
+  })
+  for (const { geometry, material } of pieces) {
+    const [shape, depth] = [new Mesh(geometry, material), new Mesh(geometry, flat)]
+    shape.renderOrder = 3
+    depth.renderOrder = 4
+    group.add(shape, depth)
+  }
+  group.traverse((object) => (object.frustumCulled = false))
+  group.visible = false
+  const basis = new Matrix4()
+  return {
+    group,
+    show(here: Vector3, earth: Vector3, scale: number) {
+      const ahead = earth.clone().sub(here).normalize()
+      const side = ahead.clone().cross(new Vector3(0, 0, 1)).normalize()
+      group.position.copy(here)
+      group.quaternion.setFromRotationMatrix(basis.makeBasis(side, ahead, side.clone().cross(ahead)))
+      group.scale.setScalar(scale)
+    },
+  }
+}
+
 export function createScene(canvas: HTMLCanvasElement, timeline: Timeline, now: number, onChange: () => void) {
   const { stops, close: light } = timeline
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: light ? 'low-power' : 'default' })
@@ -400,6 +454,19 @@ export function createScene(canvas: HTMLCanvasElement, timeline: Timeline, now: 
     scene.add(globe.mesh, ...planetPath(name, light).map((stretch) => line(stretch, globe.orbit)))
   }
   const probeDots = PROBES.map(({ id, flown }) => ({ id, ...dot(flown, 9) }))
+  // The Sun lights the spacecraft from where it is. The rest keeps their dark side visible.
+  scene.add(new PointLight('#fff4e0', 3.4, 0, 0), new AmbientLight('#ffffff', 2.4))
+  let crafts: ReturnType<typeof craft>[] = []
+  let gone = false
+  loadVoyager()
+    .then((pieces) => {
+      if (gone) return
+      crafts = PROBES.map(() => craft(pieces))
+      scene.add(...crafts.map(({ group }) => group))
+      onChange()
+    })
+    // The dots stay.
+    .catch((error: unknown) => console.error(error))
   const photos = stops.map((stop) => photoTexture(stop, light, onChange))
 
   let width = 1
@@ -497,9 +564,33 @@ export function createScene(canvas: HTMLCanvasElement, timeline: Timeline, now: 
           tip.position.copy(here)
         }
         probeDots[i].points.position.copy(here)
-        probeDots[i].points.visible = launched
         const { x, y, inFront } = project(here)
         labels.push({ id, x, y, visible: launched && inFront })
+      })
+
+      const [one, two] = labels
+      const apart = one.visible && two.visible ? Math.hypot(one.x - two.x, one.y - two.y) : Infinity
+      const wanted = mix(CRAFT_PIXELS.still, CRAFT_PIXELS.overview, smooth(overview / 0.6)) * (light ? CRAFT_PIXELS.light : 1)
+      const full = Math.min(wanted, apart * 0.8)
+      const earth = vector(planetAt('Earth', ms))
+      const globeAt = vector(planetAt(stops[stop].planet, ms))
+      const away = globeAt.distanceTo(camera.position)
+      const middle = project(globeAt)
+      const globePixels = (planets[stops[stop].planet].radius / away / TAN) * (height / 2)
+      labels.forEach((label, i) => {
+        // Behind a planet it shrinks, or the end of the boom would stick out on its own.
+        const behind = probeDots[i].points.position.distanceTo(camera.position) > away
+        const depthIn = behind ? 1 - Math.hypot(label.x - middle.x, label.y - middle.y) / globePixels : 0
+        const length = full * (1 - smooth(depthIn / 0.25))
+        const shown = label.visible && length > CRAFT_SMALLEST && crafts.length > 0
+        probeDots[i].points.visible = label.visible && !shown
+        if (!crafts[i]) return
+        crafts[i].group.visible = shown
+        if (!shown) return
+        const { position } = probeDots[i].points
+        const depth = -position.clone().applyMatrix4(camera.matrixWorldInverse).z
+        crafts[i].show(position, earth, ((length / height) * 2 * depth * TAN) / CRAFT_LENGTH)
+        label.reach = length * 0.16
       })
 
       for (const { name, points, material, size, globe } of planetDots) {
@@ -521,6 +612,7 @@ export function createScene(canvas: HTMLCanvasElement, timeline: Timeline, now: 
     },
 
     dispose() {
+      gone = true
       scene.traverse((object) => {
         if (object instanceof Mesh || object instanceof Points) {
           object.geometry.dispose()

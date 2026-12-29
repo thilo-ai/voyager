@@ -22,7 +22,8 @@ export function App() {
         <div className="hero-text">
           <h1>Where the Voyagers are right now</h1>
           <p className="intro">
-            Two spacecraft left Earth in {voyager1.launchYear}, each carrying a golden record. Both are still flying outward.
+            Two spacecraft left Earth in {voyager1.launchYear}, each carrying a golden record. Both are still flying outward.{' '}
+            <a href="/spacecraft/">See the spacecraft up close</a>
           </p>
           {covered ? (
             <>
@@ -87,7 +88,8 @@ export function App() {
         </p>
         <p>
           Golden Record photo: NASA/JPL. The planet photos are by the Voyagers, credited where they appear, with the black sky cut
-          out. JPL lets anyone use them under its <a href="https://www.jpl.nasa.gov/jpl-image-use-policy">image use policy</a>. <a href={REPO}>Source code</a> under the MIT license.
+          out. The 3D model of the spacecraft is{' '}
+          <a href="https://science.nasa.gov/3d-resources/voyager-probe-b/">Voyager Probe (B)</a>, NASA/Michael D. Carbajal. JPL lets anyone use the photos under its <a href="https://www.jpl.nasa.gov/jpl-image-use-policy">image use policy</a>. <a href={REPO}>Source code</a> under the MIT license.
         </p>
       </footer>
     </>

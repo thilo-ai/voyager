@@ -1,0 +1,331 @@
+/* The text on the left and the model on the rest of the screen, all in one view, so that the wheel is free to zoom. */
+.craft {
+  display: grid;
+  grid-template-columns: min(25rem, 34vw) minmax(0, 1fr);
+  gap: 1.25rem;
+  width: auto;
+  min-height: 100svh;
+  margin-left: max(1.5rem, calc(50vw - 38rem));
+  padding-block: 0;
+}
+
+.craft-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding-block: 2rem 1.25rem;
+}
+
+.craft-text h1 {
+  max-width: none;
+  font-size: clamp(2.5rem, 4.4vw, 3.75rem);
+}
+
+.craft-text > .credit {
+  margin-top: auto;
+}
+
+.craft-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.craft-list li {
+  border-top: 1px solid var(--line);
+}
+
+.craft-list li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.craft-list h2 {
+  font-size: 1.375rem;
+  letter-spacing: 0;
+}
+
+.craft-list h2 button {
+  width: 100%;
+  padding: 0.5rem 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.craft-list h2 button:hover,
+.craft-list .chosen h2 button {
+  color: var(--gold);
+}
+
+/* The same dot as on the model. */
+.craft-list .chosen h2 button::before {
+  content: '';
+  display: inline-block;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.6rem;
+  border-radius: 50%;
+  background: var(--gold);
+  vertical-align: 0.1em;
+}
+
+.craft-list li > div {
+  display: grid;
+  gap: 0.6rem;
+  padding-bottom: 0.6rem;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.craft article {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+}
+
+.craft article h2 {
+  color: var(--gold);
+  font-size: clamp(1.75rem, 2.8vw, 2.4rem);
+}
+
+.whole {
+  justify-self: start;
+  padding: 0.25rem 0;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.craft-view {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.craft-view:active {
+  cursor: grabbing;
+}
+
+.craft-view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent, #000 3rem);
+}
+
+.craft-view canvas:focus-visible {
+  outline-offset: -4px;
+}
+
+.craft-view svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.craft-view line {
+  stroke: var(--muted);
+}
+
+.craft-view circle {
+  fill: var(--text);
+}
+
+.craft-view .chosen line {
+  stroke: var(--gold);
+}
+
+.craft-view .chosen circle {
+  fill: var(--gold);
+}
+
+.craft-view button {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.35rem 0.6rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--space), 0 0 3px var(--space), 0 0 6px var(--space);
+  cursor: inherit;
+}
+
+.craft-view button:hover,
+.craft-view button[aria-pressed='true'] {
+  color: var(--gold);
+}
+
+.craft-view button:focus-visible {
+  outline-offset: -2px;
+}
+
+.craft-view :is(button, line, circle) {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.2s;
+}
+
+.craft-view :is(button, line, circle).shown {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* The part is on the far side now. Its label still brings it into view. */
+.craft-view :is(line, circle).shown.behind {
+  opacity: 0.35;
+}
+
+.craft-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+
+.craft.failed .craft-view {
+  display: grid;
+  align-items: center;
+  cursor: auto;
+  touch-action: auto;
+}
+
+.craft-view img {
+  width: 100%;
+  height: auto;
+}
+
+.craft-parts {
+  display: grid;
+  gap: 2rem;
+}
+
+/* Room for the list and the longest text on a small laptop. */
+@media (max-height: 54rem) {
+  .craft-text {
+    gap: 0.7rem;
+    padding-block: 1rem 0.6rem;
+    font-size: 1rem;
+  }
+
+  .craft-text h1 {
+    font-size: min(2.2rem, 2.9vw);
+  }
+
+  .craft-list h2 {
+    font-size: 1.25rem;
+  }
+
+  .craft-list h2 button {
+    padding-block: 0.3rem;
+  }
+
+  .craft-list li > div {
+    gap: 0.4rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+}
+
+/* The model above the text. It stays in place while a finger scrolls the list under it. */
+@media (max-width: 52rem) and (orientation: portrait) {
+  .craft {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    margin-inline: 0;
+  }
+
+  .craft-view {
+    z-index: 1;
+    order: -1;
+    flex: none;
+    height: 42svh;
+    background: var(--space);
+  }
+
+  .craft.failed .craft-view {
+    position: static;
+    height: auto;
+  }
+
+  .craft-list,
+  .craft-list li {
+    scroll-margin-top: 42svh;
+  }
+
+  .craft-list h2 {
+    font-size: 1.25rem;
+  }
+
+  .craft-list h2 button {
+    padding-block: 0.5rem;
+  }
+
+  .craft-list li > div {
+    gap: 0.4rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .whole {
+    padding-block: 0.4rem;
+  }
+
+  .craft-view canvas {
+    mask-image: linear-gradient(#000 calc(100% - 1.5rem), transparent);
+  }
+
+  .craft-view button {
+    padding-block: 0.6rem;
+  }
+
+  .craft-text {
+    gap: 1rem;
+    padding: 0.75rem 1.5rem 1.5rem;
+  }
+
+  .craft-text h1 {
+    font-size: min(2rem, 7.9vw);
+    white-space: nowrap;
+  }
+
+  .craft article {
+    gap: 0.5rem;
+  }
+}
+
+@media (max-height: 34rem) and (orientation: landscape) {
+  .craft {
+    grid-template-columns: min(25rem, 42vw) minmax(0, 1fr);
+  }
+
+  .craft-text {
+    gap: 0.75rem;
+    padding-block: 1rem;
+    font-size: 1rem;
+  }
+
+  .craft-text h1 {
+    font-size: 1.75rem;
+  }
+}

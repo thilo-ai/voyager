@@ -68,7 +68,7 @@ function Flight({ timeline, now, onFail }: { timeline: Timeline; now: number; on
             <h2>How they got there</h2>
             <p>
               Voyager 2 left Earth on August 20, 1977, and Voyager 1 on September 5. Scroll to move time forward to today. At each
-              planet the camera stands still, and the photo and the path are to scale.
+              planet the camera stands still, and the photo and the path are to scale. The spacecraft are drawn far larger than they are.
             </p>
             <p>
               <a href="#now">Skip the journey</a>
@@ -153,10 +153,10 @@ function Flight({ timeline, now, onFail }: { timeline: Timeline; now: number; on
       if (scene) {
         const shown = scene.render(position)
         const spots: Spot[] = []
-        for (const { id, x, y, visible } of shown.labels) {
+        for (const { id, x, y, visible, reach = 0 } of shown.labels) {
           if (!visible || x < 0 || y < 0 || x > size.width || y > size.height) continue
           const { width, height } = labels.find((label) => label.id === id)!
-          spots.push({ key: id, x, y, width, height, gap: 10, needed: id.startsWith('voyager') })
+          spots.push({ key: id, x, y, width, height, gap: 10 + reach, needed: id.startsWith('voyager') })
         }
         const frame = { left: 6, top: 6, right: size.width - 6, bottom: size.height - 6 }
         const rooms = placeLabels(spots, frame, shown.lines, shown.discs, places)
