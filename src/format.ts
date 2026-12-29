@@ -1,0 +1,25 @@
+const whole = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+const oneDecimal = new Intl.NumberFormat('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+const twoDecimals = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const month = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })
+const day = new Intl.DateTimeFormat('en-US', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const localMoment = new Intl.DateTimeFormat('en-US', {
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+  hour: 'numeric',
+  minute: '2-digit',
+})
+
+export const formatWhole = (value: number) => whole.format(value)
+export const formatOne = (value: number) => oneDecimal.format(value)
+export const formatTwo = (value: number) => twoDecimals.format(value)
+export const formatMonth = (date: Date) => month.format(date)
+export const formatDay = (date: Date) => day.format(date)
+export const formatLocal = (ms: number) => localMoment.format(ms)
+
+export function formatDuration(totalSeconds: number) {
+  const seconds = Math.floor(totalSeconds)
+  const two = (value: number) => String(value).padStart(2, '0')
+  return `${Math.floor(seconds / 3600)} h ${two(Math.floor(seconds / 60) % 60)} min ${two(seconds % 60)} s`
+}
