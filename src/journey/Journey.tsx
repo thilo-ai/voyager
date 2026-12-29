@@ -162,11 +162,13 @@ function Flight({ timeline, now, ended, onFail }: { timeline: Timeline; now: num
         }
         const frame = { left: 6, top: 6, right: size.width - 6, bottom: size.height - 6 }
         const rooms = placeLabels(spots, frame, shown.lines, shown.discs, places)
-        const hidden = shown.labels.filter((label) => label.hidden).map((label) => label.id as string)
         for (const { id, element } of labels) {
           const room = rooms.get(id)
-          // A hidden name still moves along while it fades.
-          element.classList.toggle('shown', room !== undefined && !hidden.includes(id))
+          const part = shown.labels.find((label) => label.id === id)?.shown ?? 1
+          element.classList.toggle('shown', room !== undefined)
+          // Near a planet the place in the journey fades the name, not the time. It still moves along meanwhile.
+          element.style.opacity = room && part < 1 ? String(part) : ''
+          element.style.transition = part < 1 ? 'none' : ''
           if (room) element.style.transform = `translate(${room.left.toFixed(1)}px, ${room.top.toFixed(1)}px)`
         }
       }
