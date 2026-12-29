@@ -13,7 +13,7 @@ python3 scripts/cut-photos.py   # cut the sky out of the flyby photos again (nee
 
 ## Data
 
-The positions come from [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). They are saved in `src/data/horizons.json` with the date they were retrieved and the exact request behind each table. The file covers November 2026 to the end of 2029. To extend it, change the dates in `scripts/fetch-horizons.mjs` and `scripts/fetch-journey.mjs` and run `npm run data`. The scripts send one request at a time, as Horizons asks.
+The positions come from [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/). They are saved in `src/data/horizons.json` with the date they were retrieved and the exact request behind each table. The file covers November 2026 to the end of 2029. After that the page shows the last known positions and says that the data has ended. To extend it, change the dates in `scripts/fetch-horizons.mjs` and `scripts/fetch-journey.mjs` and run `npm run data`. The scripts send one request at a time, as Horizons asks.
 
 The 3D journey uses `src/data/journey.json`: both paths since launch, all eight planets, and finer steps around the six flybys. Before 1981 (Voyager 1) and before the end of August 1989 (Voyager 2), Horizons has a mission-design path that is only roughly accurate, not one fitted to tracking data.
 
@@ -33,10 +33,16 @@ In the journey the spacecraft are drawn far larger than they are, with the anten
 
 The search and the cards use [jsudc](https://jsudc.dev). It expects a server, and the site has none, so `src/record/library.ts` gives its client a `fetch` that answers from `contents.json`.
 
+## The message and the Pale Blue Dot
+
+`src/Message.tsx` lets a visitor write a message and follow a signal to Voyager 1. Nothing is transmitted: the text and the time it was sent are only in the browser's `localStorage`. The arrival time comes from the same Horizons data and counts in that the spacecraft flies on while the signal is under way.
+
+`src/pale-blue-dot.webp` is the 2020 version of the photo, [PIA23645](https://science.nasa.gov/photojournal/pale-blue-dot-revisited/), credit NASA/JPL-Caltech, made smaller and otherwise unchanged. The facts in the story next to it are from NASA's pages about [the photo](https://science.nasa.gov/mission/voyager/voyager-1s-pale-blue-dot/).
+
 ## Deploy
 
 Every push to `main` builds the site and copies it to https://voyager.demo.thilo-ai.com. The workflow needs three repository secrets: `DEPLOY_JUMP_KEY`, `DEPLOY_KEY` and `DEPLOY_KNOWN_HOSTS`. `DEPLOY_KEY` must be a key limited to this site's folder, because the deploy deletes everything there that is not in the build.
 
 ## License
 
-MIT, see [LICENSE](LICENSE). The Golden Record photo and the planet photos are by NASA/JPL, the 3D model is by NASA/Michael D. Carbajal, and none of them are covered by it. Neither are the parts of `src/record/contents.json` from Wikipedia. The planet photos can be used under the [JPL image use policy](https://www.jpl.nasa.gov/jpl-image-use-policy).
+MIT, see [LICENSE](LICENSE). The Golden Record photo, the planet photos and the Pale Blue Dot are by NASA/JPL, the 3D model is by NASA/Michael D. Carbajal, and none of them are covered by it. Neither are the parts of `src/record/contents.json` from Wikipedia. The planet photos can be used under the [JPL image use policy](https://www.jpl.nasa.gov/jpl-image-use-policy).

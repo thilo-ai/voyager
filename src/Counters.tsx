@@ -1,12 +1,12 @@
 import { EngravedNumber } from './EngravedNumber'
-import { type Probe, lightKmPerSecond, probes, stateAt } from './ephemeris'
-import { formatAu, formatDuration, formatOne, formatTwo, formatWhole } from './format'
+import { type Probe, lightKmPerSecond, dataEnds, knownAt, probes, stateAt } from './ephemeris'
+import { formatAu, formatDay, formatDuration, formatOne, formatTwo, formatWhole } from './format'
 import { useNow } from './useNow'
 
 const CONSTELLATIONS: Record<string, string> = { Oph: 'Ophiuchus', Pav: 'Pavo' }
 
 function Counter({ probe }: { probe: Probe }) {
-  const state = stateAt(probe, useNow(60))
+  const state = stateAt(probe, knownAt(useNow(60)))
   if (!state) return null
   return (
     <article className={`counter ${probe.id}`}>
@@ -29,8 +29,8 @@ export function Counters() {
   )
 }
 
-export function Comparison({ openedAt }: { openedAt: number }) {
-  const now = useNow(100)
+export function Comparison({ openedAt, ended }: { openedAt: number; ended: boolean }) {
+  const now = knownAt(useNow(100))
   const states = probes.map((probe) => stateAt(probe, now))
   if (states.some((state) => !state)) return null
   const row = (label: string, value: (state: NonNullable<(typeof states)[number]>) => string) => (
@@ -43,6 +43,7 @@ export function Comparison({ openedAt }: { openedAt: number }) {
   )
   return (
     <table className="comparison">
+      {ended && <caption>Last known values, from {formatDay(dataEnds)}</caption>}
       <thead>
         <tr>
           <td />
@@ -57,7 +58,7 @@ export function Comparison({ openedAt }: { openedAt: number }) {
         {row('A radio signal takes', (s) => formatDuration(s.earthKm / lightKmPerSecond))}
         {row('Distance from the Sun', (s) => formatAu(s.sunKm))}
         {row('Speed, relative to the Sun', (s) => `${formatTwo(s.speedKmPerSecond)} km/s`)}
-        {row('Flown since you opened this page', (s) => `${formatWhole((s.speedKmPerSecond * (now - openedAt)) / 1000)} km`)}
+        {!ended && row('Flown since you opened this page', (s) => `${formatWhole((s.speedKmPerSecond * (now - openedAt)) / 1000)} km`)}
         {row('Distance from Earth changes by', (s) =>
           `${s.earthKmPerSecond < 0 ? '−' : '+'}${formatOne(Math.abs(s.earthKmPerSecond))} km/s`,
         )}

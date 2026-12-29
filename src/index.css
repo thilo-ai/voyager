@@ -168,6 +168,19 @@ h1 {
   font-size: 1.5rem;
 }
 
+.notice.ended {
+  max-width: 34rem;
+  margin-top: 1.75rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--gold);
+  font-size: 1.125rem;
+}
+
+.message .notice {
+  max-width: 40rem;
+  font-size: 1.25rem;
+}
+
 main {
   display: grid;
   gap: clamp(5rem, 11vw, 9rem);
@@ -348,6 +361,12 @@ section > h2 {
 .comparison {
   width: 100%;
   border-collapse: collapse;
+  text-align: left;
+}
+
+.comparison caption {
+  padding-bottom: 1rem;
+  color: var(--muted);
   text-align: left;
 }
 
@@ -836,4 +855,273 @@ footer p {
 
 .flat-journey > h3 {
   margin-bottom: 0.6rem;
+}
+
+/* A message to Voyager 1. */
+.honest {
+  max-width: 40rem;
+  margin-top: 1.25rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid var(--line);
+}
+
+.honest strong {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.message form {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 40rem;
+  margin-top: 2rem;
+}
+
+.message textarea {
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--muted);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 1.375rem;
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.message textarea:focus-visible {
+  outline-offset: -2px;
+}
+
+.message-send {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  margin-top: 0.5rem;
+  color: var(--muted);
+}
+
+.message button {
+  min-height: 3rem;
+  padding: 0.5rem 1.4rem;
+  border: 1px solid var(--gold);
+  border-radius: 0;
+  background: var(--gold);
+  color: var(--space);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.message button:hover {
+  border-color: var(--text);
+  background: var(--text);
+}
+
+.signal {
+  margin-top: 2.5rem;
+}
+
+.signal blockquote {
+  max-width: 48rem;
+  margin: 0;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 300;
+  line-height: 1.25;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.signal blockquote:focus {
+  outline: none;
+}
+
+.signal-km {
+  margin-top: 1.5rem;
+}
+
+.signal-km span {
+  color: var(--gold);
+  font-size: clamp(1.75rem, 4vw, 3rem);
+  font-weight: 300;
+  line-height: 1.1;
+}
+
+/* The line is at 2.5rem: both ends are named above it, the distances below. */
+.track {
+  position: relative;
+  height: 5.5rem;
+  margin-top: 1rem;
+  background: linear-gradient(var(--line), var(--line)) 0 2.5rem / 100% 2px no-repeat;
+}
+
+.track-done {
+  position: absolute;
+  top: 2.5rem;
+  left: 0;
+  height: 2px;
+  background: var(--gold);
+}
+
+.track-end {
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+
+.track-end + .track-end {
+  right: 0;
+  left: auto;
+  color: var(--gold);
+}
+
+.track i {
+  position: absolute;
+  top: 2.5rem;
+  height: 0.75rem;
+  border-left: 1px solid var(--muted);
+  color: var(--muted);
+  font-size: 1rem;
+  font-style: normal;
+}
+
+.track i span {
+  position: absolute;
+  top: 100%;
+  translate: -50% 0.1rem;
+}
+
+.track i.passed {
+  border-color: var(--gold);
+  color: var(--text);
+}
+
+.pulse {
+  position: absolute;
+  top: calc(2.5rem + 1px);
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0.5rem 0.15rem var(--gold), 0 0 1.75rem 0.5rem rgb(255 217 119 / 45%);
+  translate: -50% -50%;
+}
+
+.signal-scale {
+  max-width: 44rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.arrival {
+  display: grid;
+  gap: 0.6rem;
+  max-width: 44rem;
+  margin-block: 2rem 1.75rem;
+}
+
+.arrival strong {
+  display: block;
+  color: var(--gold);
+  font-size: clamp(1.375rem, 2.6vw, 1.875rem);
+  font-weight: 400;
+  line-height: 1.25;
+}
+
+/* The Pale Blue Dot, across the whole screen. The text stands on the dark side, left of the band of light. */
+.dot {
+  --high: clamp(42rem, 56vw, 60rem);
+  position: relative;
+  width: 100vw;
+  min-height: var(--high);
+  margin-inline: calc(50% - 50vw);
+  padding: 4rem max(1.5rem, calc(50vw - 38rem));
+}
+
+.dot-window {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.dot-photo {
+  position: absolute;
+  /* Earth, 51.35vw down the photo, at four fifths of the height. That keeps the bright end away from the text. */
+  top: calc(var(--high) * 0.8 - 51.35vw);
+  left: 0;
+  width: 100%;
+}
+
+.dot-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+/* Beside Earth, with a short line that leaves the speck itself free. */
+.dot-photo span {
+  position: absolute;
+  top: 51.9%;
+  left: 59.4%;
+  padding-left: 3.6rem;
+  font-size: 1rem;
+  line-height: 1;
+  translate: 0 -50%;
+}
+
+.dot-photo span::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0.75rem;
+  width: 2.4rem;
+  border-top: 1px solid var(--text);
+}
+
+.dot-story {
+  position: relative;
+  display: grid;
+  gap: 1rem;
+  width: min(29rem, 46vw);
+}
+
+.dot-story h2 {
+  font-size: clamp(2rem, 4.2vw, 3.25rem);
+}
+
+.dot-story .credit {
+  color: var(--text);
+}
+
+@media (max-width: 80rem) {
+  .dot {
+    min-height: 0;
+    padding-block: 0;
+  }
+
+  /* Closer in, or Earth would be too small to see. */
+  .dot-window {
+    position: relative;
+    inset: auto;
+    height: min(100vw, 44rem);
+    margin-inline: calc(-1 * max(1.5rem, 50vw - 38rem));
+  }
+
+  .dot-photo {
+    top: -38vw;
+    left: -45vw;
+    width: 170vw;
+  }
+
+  .dot-story {
+    width: auto;
+    max-width: 40rem;
+    margin-top: 2rem;
+  }
+
+  .dot-story .credit {
+    color: var(--muted);
+  }
 }

@@ -4,7 +4,10 @@ import { writeFile } from 'node:fs/promises'
 import { requests, round, toJson, vectors } from './horizons.mjs'
 
 const OUT = new URL('../src/data/journey.json', import.meta.url)
-const END = '2030-01-01'
+/** The last day of the daily table in fetch-horizons.mjs. */
+const DAILY_STOP = '2030-01-01'
+/** One step further, because a track stops at its last whole step and the page needs every day of the daily table. */
+const END = new Date(Date.parse(DAILY_STOP) + 60 * 86_400_000).toISOString().slice(0, 10)
 const SECONDS = { m: 60, h: 3600, d: 86400 }
 
 /** Position (km) and velocity (km/s) from the Sun's centre, ecliptic J2000, at even steps. */
