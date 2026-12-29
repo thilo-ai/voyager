@@ -42,10 +42,11 @@ const PROBES: { id: ProbeId; flown: string; ahead: string }[] = [
 /** Nothing touches the very edge of the picture. */
 const FILL = 0.92
 /**
- * A probe has no name this close to a planet that is more than a dot, in pixels. The name goes `early`, so that
- * it has faded in time, and comes back a little further out, both in hundredths of the screen height.
+ * A probe has no name this close to a planet that is more than a dot, in pixels. The name fades by the place in
+ * the journey, over the `fade` before that, so it is gone in time at any speed. It comes back a little further
+ * out. Both are in hundredths of the screen height.
  */
-const NAMELESS = { dot: 10, near: 170, light: 0.75, early: 6, back: 4 }
+const NAMELESS = { dot: 10, near: 170, light: 0.75, fade: 14, back: 4 }
 
 export interface Label {
   id: ProbeId | PlanetName | 'Sun'
@@ -54,8 +55,8 @@ export interface Label {
   visible: boolean
   /** How far the picture of it reaches around the point, in pixels. */
   reach?: number
-  /** Its probe is at a planet, where the name would only be in the way. */
-  hidden?: boolean
+  /** How much of the name shows, 0 to 1. Less than 1 near a planet, where it would only be in the way. */
+  shown?: number
 }
 
 interface View {
@@ -534,7 +535,7 @@ export function createScene(canvas: HTMLCanvasElement, timeline: Timeline, now: 
       from = Math.min(from, position)
       to = Math.max(to, position)
     }
-    return { id: probe, from: from - NAMELESS.early, to: to + NAMELESS.early, hidden: false }
+    return { id: probe, from, to, hidden: false }
   }
 
   /** The parts of both paths that are on screen, for the labels to stay clear of. */
@@ -572,10 +573,14 @@ export function createScene(canvas: HTMLCanvasElement, timeline: Timeline, now: 
       const moment = timeline.momentAt(position)
       const { ms, overview, stop } = moment
       const view = aim(moment)
-      for (const stretch of nameless) {
-        const more = stretch.hidden ? NAMELESS.back : 0
-        stretch.hidden = position >= stretch.from - more && position <= stretch.to + more
-      }
+      const names = nameless.map((stretch) => {
+        const outside = Math.max(stretch.from - position, position - stretch.to) - (stretch.hidden ? NAMELESS.back : 0)
+        const part = smooth(outside / NAMELESS.fade)
+        // Changes only at the ends of the fade, so the name can't jump in between.
+        if (part === 0) stretch.hidden = true
+        else if (part === 1) stretch.hidden = false
+        return { id: stretch.id, part }
+      })
       photos[stop].load()
       photos[stop + 1]?.load()
 
@@ -603,7 +608,7 @@ export function createScene(canvas: HTMLCanvasElement, timeline: Timeline, now: 
         }
         probeDots[i].points.position.copy(here)
         const { x, y, inFront } = project(here)
-        labels.push({ id, x, y, visible: launched && inFront, hidden: nameless.some((stretch) => stretch.id === id && stretch.hidden) })
+        labels.push({ id, x, y, visible: launched && inFront, shown: Math.min(1, ...names.filter((name) => name.id === id).map(({ part }) => part)) })
       })
 
       const [one, two] = labels
