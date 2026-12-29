@@ -1,52 +1,12 @@
 // Downloads the Voyager positions from NASA/JPL Horizons into src/data/horizons.json.
 // Run with: npm run data
 import { writeFile } from 'node:fs/promises'
+import { horizons, requests, round, toJson, vectors } from './horizons.mjs'
 
-const API = 'https://ssd.jpl.nasa.gov/api/horizons.api'
 const DAILY_START = '2026-11-01'
 const DAILY_STOP = '2030-01-01'
 const OUT = new URL('../src/data/horizons.json', import.meta.url)
 
-const requests = []
-
-async function horizons(purpose, params) {
-  const query = new URLSearchParams({ format: 'json', OBJ_DATA: 'YES', MAKE_EPHEM: 'YES', CSV_FORMAT: 'YES' })
-  for (const [key, value] of Object.entries(params)) query.set(key, `'${value}'`)
-  const url = `${API}?${query}`
-  const response = await fetch(url)
-  if (!response.ok) throw new Error(`${purpose}: HTTP ${response.status}`)
-  const { result, error } = await response.json()
-  const table = result?.match(/\$\$SOE\n([\s\S]*?)\n\$\$EOE/)
-  if (!table) throw new Error(`${purpose}: ${error ?? result}`)
-  requests.push({ purpose, url })
-  const rows = table[1].split('\n').map((line) => line.split(',').map((cell) => cell.trim()))
-  return {
-    rows,
-    solution: result.match(/Target body name:.*\{source: (.+?)\}/)?.[1],
-    launchYear: Number(result.match(/(\d{4})-\w{3}-\d{2}\s+Launch/)?.[1]),
-    trackedUntil: Number(result.match(/tracking data spanning \d{4}-(\d{4})/)?.[1]),
-  }
-}
-
-const vectors = (purpose, command, center, table, start, stop, step, units = 'KM-S') =>
-  horizons(purpose, {
-    COMMAND: command,
-    EPHEM_TYPE: 'VECTORS',
-    CENTER: center,
-    VEC_TABLE: table,
-    REF_PLANE: 'ECLIPTIC',
-    TIME_TYPE: 'UT',
-    START_TIME: start,
-    STOP_TIME: stop,
-    STEP_SIZE: step,
-    OUT_UNITS: units,
-  })
-
-const round = (text, digits) => {
-  const value = Number(text)
-  if (!Number.isFinite(value)) throw new Error(`Not a number: ${text}`)
-  return Number(value.toFixed(digits))
-}
 const xyz = (row) => [round(row[2], 3), round(row[3], 3), round(row[4], 3)]
 
 async function probe(name, command, pathStart) {
@@ -124,7 +84,6 @@ const data = {
   orbits,
 }
 
-// One row per line keeps later updates readable in a diff.
-const json = JSON.stringify(data, null, 2).replace(/\[\s+(-?[\d.][^\][]*?)\s+\]/g, (_, body) => `[${body.replace(/\s+/g, ' ')}]`)
-await writeFile(OUT, json + '\n')
+const json = toJson(data)
+await writeFile(OUT, json)
 console.log(`${voyager1.daily.length} days, ${requests.length} requests, ${(json.length / 1024).toFixed(0)} kB`)

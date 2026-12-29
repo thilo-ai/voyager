@@ -65,7 +65,10 @@ footer {
 }
 
 /* Hero: the photo, cropped by the edge of the screen like something drifting past. */
+
 .hero {
+  --digits: clamp(2.5rem, 5.4vw, 4.5rem);
+  --lag: 0.5;
   position: relative;
   min-height: min(100svh, 62rem);
   display: grid;
@@ -77,10 +80,12 @@ footer {
   position: absolute;
   z-index: -1;
   top: 50%;
-  left: 46%;
+  /* Clear of the longest line of the text: the digits, the gap and "km from Earth". */
+  left: calc(6.8 * var(--digits) + 6.8rem + 3rem);
   width: clamp(44rem, 68vw, 64rem);
   height: auto;
-  translate: 0 -50%;
+  --rest: -50%;
+  translate: 0 var(--rest);
   clip-path: circle(48.4% at 50% 50.2%);
 }
 
@@ -88,12 +93,21 @@ footer {
   max-width: 45rem;
 }
 
-.hero::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0 0 0 40%;
-  background: linear-gradient(90deg, var(--space) 8%, rgb(5 3 10 / 0.82) 32%, transparent 62%);
+/* Depth: the record falls behind the text by --lag of the way scrolled. Safari and Chrome do this in CSS; main.tsx covers the rest. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: scroll()) {
+    .record {
+      animation: lag linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 200svh;
+    }
+  }
+}
+
+@keyframes lag {
+  to {
+    translate: 0 calc(var(--rest) + var(--lag) * 200svh);
+  }
 }
 
 h1 {
@@ -127,7 +141,7 @@ h1 {
 }
 
 .digits {
-  font-size: clamp(2.5rem, 5.4vw, 4.5rem);
+  font-size: var(--digits);
   font-weight: 300;
   line-height: 1.1;
   letter-spacing: -0.01em;
@@ -171,6 +185,164 @@ section > h2 {
 .lead {
   max-width: 40rem;
   margin-top: 1.1rem;
+}
+
+/* The journey: a pinned 3D view, with the texts scrolling through on top of it. */
+.journey,
+.journey-space {
+  position: relative;
+  width: 100vw;
+  margin-inline: calc(50% - 50vw);
+  background: var(--space);
+}
+
+/* The solar system slides over the record with a soft edge. */
+.journey::before,
+.journey-space::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 100%;
+  height: 5rem;
+  background: linear-gradient(transparent, var(--space));
+}
+
+.journey-space {
+  height: 100svh;
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+
+/* The part of the stage beside the text. The paths fade out before they reach it. */
+.view {
+  position: absolute;
+}
+
+.view canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent, #000 3rem), linear-gradient(transparent, #000 4rem);
+  mask-composite: intersect;
+}
+
+.view span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-shadow: 0 0 3px var(--space), 0 0 3px var(--space), 0 0 6px var(--space);
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.view span.shown {
+  opacity: 1;
+}
+
+.view .voyager1,
+.view .voyager2 {
+  color: var(--probe);
+  font-size: 1.125rem;
+}
+
+.clock {
+  position: absolute;
+  z-index: 1;
+  top: 2.5rem;
+  left: max(1.5rem, calc(50vw - 38rem));
+  width: min(25rem, 34vw);
+  container-type: inline-size;
+}
+
+/* Small enough for the longest date to stay on one line. */
+.date {
+  min-height: 1.55em;
+  font-size: min(1.75rem, 7.2cqi);
+  font-weight: 300;
+  white-space: nowrap;
+}
+
+.clock dl {
+  display: flex;
+  gap: 1.75rem;
+  margin: 0.4rem 0 0;
+}
+
+.clock dt {
+  color: var(--probe);
+}
+
+.clock dd {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.unit-note {
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.leg {
+  position: absolute;
+  left: max(1.5rem, calc(50vw - 38rem));
+  width: min(25rem, 34vw);
+  pointer-events: none;
+}
+
+/* As tall as the stage and pinned with it, so that a text never moves against the clock or the picture. */
+.slot {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: start;
+  height: 100svh;
+  padding-top: 38svh;
+}
+
+.leg article {
+  display: grid;
+  gap: 0.9rem;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.leg article.shown {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* A link reached with the keyboard has to be visible. */
+.leg article:focus-within {
+  opacity: 1;
+}
+
+.leg h2 {
+  font-size: clamp(2rem, 3.6vw, 3rem);
+}
+
+.leg h3 {
+  margin: 0;
+  font-size: clamp(1.75rem, 2.8vw, 2.4rem);
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: -0.015em;
+}
+
+.leg h3 span {
+  color: var(--probe);
+}
+
+.credit {
+  color: var(--muted);
+  font-size: 1rem;
 }
 
 .comparison {
@@ -316,19 +488,17 @@ section > h2 {
   stroke-width: 1.8;
 }
 
-.year circle,
+.year,
 .here {
   fill: var(--probe);
 }
 
-.year text {
+.year-label {
   fill: var(--muted);
-  font-size: 16px;
 }
 
 .name {
   fill: var(--probe);
-  font-size: 22px;
 }
 
 .sun {
@@ -378,6 +548,8 @@ footer p {
 
 @media (max-width: 64rem) {
   .hero {
+    /* The record stands above the text here and has to leave with it. */
+    --lag: 0;
     min-height: 0;
     padding-top: 16.5rem;
   }
@@ -387,19 +559,18 @@ footer p {
     left: auto;
     right: -14rem;
     width: 34rem;
-    translate: 0 -49%;
-  }
-
-  .hero::before {
-    inset: 5rem -1.5rem auto;
-    height: 14rem;
-    background: linear-gradient(transparent, var(--space) 78%);
+    --rest: -49%;
   }
 }
 
 @media (max-width: 50rem) {
-  .digits {
-    font-size: clamp(2.1rem, 11.4vw, 4rem);
+  /* Room between the record and the heading. */
+  .hero {
+    padding-top: 19rem;
+  }
+
+  .hero {
+    --digits: clamp(2.1rem, 11.4vw, 4rem);
   }
 
   .mark.voyager2 {
@@ -464,12 +635,205 @@ footer p {
   .comparison tbody td:last-child {
     color: var(--patina);
   }
+}
 
-  .year text {
-    font-size: 26px;
+/* Text under the picture. Also in Journey.tsx. */
+@media (max-width: 52rem) and (orientation: portrait) {
+  .view canvas {
+    mask-image: linear-gradient(transparent, #000 1.5rem calc(100% - 1.5rem), transparent);
+    mask-composite: add;
   }
 
-  .name {
-    font-size: 30px;
+  .clock {
+    top: 0.75rem;
+    right: 1.5rem;
+    width: auto;
   }
+
+  .date {
+    font-size: min(1.375rem, 7.2cqi);
+  }
+
+  .clock dl {
+    gap: 1.25rem;
+    margin-top: 0;
+  }
+
+  .clock dl > div {
+    display: flex;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+
+  .clock dt,
+  .clock dd {
+    font-size: min(1.125rem, 5.2cqi);
+    line-height: 1.35;
+  }
+
+  .unit-note {
+    font-size: 0.9375rem;
+    line-height: 1.2;
+  }
+
+  .leg {
+    right: 1.5rem;
+    width: auto;
+  }
+
+  .slot {
+    align-items: end;
+    padding-block: 0 1.25rem;
+  }
+
+  .leg article {
+    gap: 0.35rem;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+
+  .leg .credit {
+    font-size: 0.9375rem;
+  }
+}
+
+/* A phone on its side. */
+@media (max-height: 34rem) and (orientation: landscape) {
+  .clock {
+    top: 0.75rem;
+    width: min(25rem, 42vw);
+  }
+
+  .date {
+    font-size: min(1.25rem, 7.2cqi);
+  }
+
+  .clock dl {
+    margin-top: 0;
+  }
+
+  .clock dl > div {
+    display: flex;
+    gap: 0.4rem;
+    white-space: nowrap;
+  }
+
+  .clock dl {
+    gap: 1rem;
+  }
+
+  .clock dt,
+  .clock dd {
+    font-size: min(1rem, 5.2cqi);
+    line-height: 1.35;
+  }
+
+  .unit-note {
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+
+  .leg {
+    width: min(25rem, 42vw);
+  }
+
+  .slot {
+    padding-top: 5.75rem;
+  }
+
+  .leg article {
+    gap: 0.3rem;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+
+  .leg h2,
+  .leg h3 {
+    font-size: 1.375rem;
+  }
+
+  .leg .credit {
+    font-size: 0.875rem;
+  }
+}
+
+/* The same journey without 3D or motion. Its ground reaches both edges and covers the record. */
+.flat-journey {
+  background: var(--space);
+  box-shadow: 0 0 0 100vmax var(--space);
+  clip-path: inset(0 -100vmax);
+}
+
+.flat-journey h3 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.flat-journey h3 span {
+  color: var(--probe);
+}
+
+.flat-journey .map svg {
+  cursor: auto;
+}
+
+.flat-label {
+  fill: var(--text);
+}
+
+.flat-label.voyager1,
+.flat-label.voyager2 {
+  fill: var(--probe);
+}
+
+.flybys {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 4rem 3rem;
+  margin: 4rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.flybys li {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 1.5rem;
+}
+
+.planet {
+  position: relative;
+  align-self: center;
+  margin-inline: auto;
+  isolation: isolate;
+}
+
+.planet svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Lightens the globe, so that the dark side is the same in the photo and beyond it. */
+.planet img {
+  position: absolute;
+  mix-blend-mode: screen;
+}
+
+.flybys li > div:last-child,
+.flat-journey > p {
+  max-width: 36rem;
+}
+
+.flybys li > div:last-child {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+}
+
+.flat-journey > h3 {
+  margin-bottom: 0.6rem;
 }

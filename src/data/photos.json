@@ -1,0 +1,122 @@
+{
+  "library": "https://images.nasa.gov/",
+  "policy": "https://www.jpl.nasa.gov/jpl-image-use-policy",
+  "photos": [
+    {
+      "probe": "voyager1",
+      "planet": "Jupiter",
+      "file": "voyager1-jupiter.webp",
+      "id": "PIA01324",
+      "taken": "1979-03-24",
+      "page": "https://science.nasa.gov/photojournal/jupiter-2/",
+      "credit": "NASA/JPL-Caltech",
+      "width": 539,
+      "height": 824,
+      "centre": [
+        98.5,
+        412.0
+      ],
+      "radius": 439.2,
+      "squash": 0.935,
+      "pole": 88.8
+    },
+    {
+      "probe": "voyager2",
+      "planet": "Jupiter",
+      "file": "voyager2-jupiter.webp",
+      "id": "PIA01370",
+      "taken": "1979-06-29",
+      "page": "https://science.nasa.gov/photojournal/jupiters-great-red-spot-2/",
+      "credit": "NASA/JPL",
+      "width": 1200,
+      "height": 1157,
+      "centre": [
+        600.1,
+        578.3
+      ],
+      "radius": 607.3,
+      "squash": 0.937,
+      "millionKm": 9,
+      "filled": true,
+      "pole": 118
+    },
+    {
+      "probe": "voyager1",
+      "planet": "Saturn",
+      "file": "voyager1-saturn.webp",
+      "id": "PIA00335",
+      "taken": "1980-11-16",
+      "page": "https://science.nasa.gov/photojournal/full-disk-color-image-of-crescent-saturn-with-rings-and-ring-shadows/",
+      "credit": "NASA/JPL/USGS",
+      "width": 709,
+      "height": 400,
+      "centre": [
+        358.0,
+        198.5
+      ],
+      "radius": 165,
+      "squash": 0.923,
+      "millionKm": 5.3,
+      "pole": 69.1,
+      "ringTilt": 24.96
+    },
+    {
+      "probe": "voyager2",
+      "planet": "Saturn",
+      "file": "voyager2-saturn.webp",
+      "id": "PIA01364",
+      "taken": "1981-08-04",
+      "page": "https://science.nasa.gov/photojournal/saturn-taken-from-voyager-2/",
+      "credit": "NASA/JPL",
+      "width": 902,
+      "height": 1416,
+      "centre": [
+        451.3,
+        708.1
+      ],
+      "radius": 362.4,
+      "squash": 0.905,
+      "millionKm": 21,
+      "pole": 31.5,
+      "ringTilt": 10.63
+    },
+    {
+      "probe": "voyager2",
+      "planet": "Uranus",
+      "file": "voyager2-uranus.webp",
+      "id": "PIA00143",
+      "taken": "1986-01-25",
+      "page": "https://science.nasa.gov/photojournal/uranus-final-image/",
+      "credit": "NASA/JPL",
+      "width": 545,
+      "height": 797,
+      "centre": [
+        430.5,
+        361.8
+      ],
+      "radius": 433.3,
+      "squash": 0.99,
+      "millionKm": 1,
+      "sun": 192
+    },
+    {
+      "probe": "voyager2",
+      "planet": "Neptune",
+      "file": "voyager2-neptune.webp",
+      "id": "PIA01492",
+      "taken": "1989-08-20",
+      "page": "https://science.nasa.gov/photojournal/neptune-full-disk-view/",
+      "credit": "NASA/JPL",
+      "width": 1200,
+      "height": 1187,
+      "centre": [
+        600.0,
+        593.3
+      ],
+      "radius": 599.8,
+      "squash": 0.987,
+      "millionKm": 7.1,
+      "pole": 76
+    }
+  ]
+}
