@@ -43,6 +43,16 @@ The search and the cards use [jsudc](https://jsudc.dev). It expects a server, an
 
 Every push to `main` builds the site and copies it to https://voyager.demo.thilo-ai.com. The workflow needs three repository secrets: `DEPLOY_JUMP_KEY`, `DEPLOY_KEY` and `DEPLOY_KNOWN_HOSTS`. `DEPLOY_KEY` must be a key limited to this site's folder, because the deploy deletes everything there that is not in the build.
 
+## Credits
+
+Idea and direction: Igor Jeremić ([@ijdigital](https://github.com/ijdigital) on GitHub). Built with [Thilo-AI](https://thilo-ai.com).
+
+- Photos: [NASA/JPL](https://www.jpl.nasa.gov/jpl-image-use-policy)
+- 3D model of the spacecraft: [NASA/Michael D. Carbajal](https://science.nasa.gov/3d-resources/voyager-probe-b/)
+- Positions and paths: [NASA/JPL Horizons](https://ssd.jpl.nasa.gov/horizons/)
+- Parts of the record's contents: [Wikipedia](https://en.wikipedia.org/wiki/Contents_of_the_Voyager_Golden_Record), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- Search and cards: [jsudc](https://jsudc.dev)
+
 ## License
 
 MIT, see [LICENSE](LICENSE). The Golden Record photo, the planet photos and the Pale Blue Dot are by NASA/JPL, the 3D model is by NASA/Michael D. Carbajal, and none of them are covered by it. Neither are the parts of `src/record/contents.json` from Wikipedia. The planet photos can be used under the [JPL image use policy](https://www.jpl.nasa.gov/jpl-image-use-policy).
