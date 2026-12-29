@@ -75,6 +75,21 @@ export function signalTo(probe: Probe, sentMs: number) {
   return { seconds, km: seconds * lightKmPerSecond, arrivesMs: sentMs + seconds * 1000 }
 }
 
+/**
+ * When an answer that leaves the probe at `leftMs` reaches Earth. It has to come to where Earth is by then, so it
+ * needs the distance at that later moment, less what the probe has flown on since the answer left.
+ */
+export function answerFrom(probe: Probe, leftMs: number) {
+  let seconds = 0
+  // Every round brings the time about ten thousand times closer.
+  for (let round = 0; round < 4; round++) {
+    const state = stateAt(probe, knownAt(leftMs + seconds * 1000))
+    if (!state) return null
+    seconds = state.earthKm / (lightKmPerSecond + state.sunKmPerSecond)
+  }
+  return { seconds, arrivesMs: leftMs + seconds * 1000 }
+}
+
 /** Position on the path since launch, in astronomical units from the Sun. */
 export function positionAt(probe: Probe, ms: number): Vector {
   const { start, stepDays, points } = probe.path
